@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>draw.io</title>
+  <style>
+    body { font-family: sans-serif; transition: background-color 0.3s, color 0.3s; margin: 0; padding: 0; }
+    .container {
+      border: 2px dashed #ccc;
+      padding: 20px;
+      margin: 20px;
+      text-align: center;
+      background-color: #f9f9f9;
+      border-radius: 8px;
+    }
+    #diagram-content {
+      background: #eee;
+      color: #333;
+      padding: 10px;
+      margin-top: 20px;
+      text-align: left;
+      white-space: pre-wrap;
+      word-break: break-all;
+      font-family: monospace;
+      border-radius: 4px;
+    }
+    .dark-theme {
+        background-color: #333;
+        color: #fff;
+    }
+    .dark-theme .container {
+        background-color: #444;
+        border-color: #666;
+    }
+     .dark-theme #diagram-content {
+        background-color: #222;
+        color: #eee;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Draw.io Editor Placeholder</h1>
+    <p>In a real application, the full Draw.io editor would be embedded here.</p>
+    <p>This placeholder demonstrates the requested functionality for file import and theme switching.</p>
+    <div id="diagram-container" style="display: none;">
+      <h2>Loaded Diagram XML:</h2>
+      <div id="diagram-content"></div>
+    </div>
+  </div>
+
+  <script type="text/javascript">
+    // --- Simulating draw.io environment for demo purposes ---
+    window.mxUtils = {
+      parseXml: (xml) => {
+        console.log('SIMULATED: mxUtils.parseXml called.');
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(xml, "text/xml");
+        if (xmlDoc.getElementsByTagName("parsererror").length) {
+            console.error("Error parsing XML");
+            return null;
+        }
+        return xmlDoc;
+      }
+    };
+
+    function SimulatedEditorUi() {
+      this.editor = {
+        graph: {},
+        setGraphXml: (node) => {
+          console.log('SIMULATED: editor.setGraphXml called.');
+          const serializer = new XMLSerializer();
+          const xmlString = serializer.serializeToString(node);
+          document.getElementById('diagram-content').textContent = xmlString;
+          document.getElementById('diagram-container').style.display = 'block';
+        }
+      };
+
+      this.setCurrentTheme = (theme) => {
+        console.log(`SIMULATED: editorUi.setCurrentTheme called with '${theme}'.`);
+        if (theme === 'dark') {
+          document.body.classList.add('dark-theme');
+        } else {
+          document.body.classList.remove('dark-theme');
+        }
+      };
+    }
+    // --- End of Simulation ---
+
+    (function() {
+      let editorUiInstance = null;
+      let initAttempts = 0;
+
+      function loadFromSessionStorage() {
+        if (editorUiInstance && editorUiInstance.editor) {
+          const xml = sessionStorage.getItem('openXml');
+          if (xml) {
+            try {
+              console.log('Found XML in sessionStorage. Loading diagram.');
+              const doc = mxUtils.parseXml(xml);
+              if (doc && doc.documentElement) {
+                editorUiInstance.editor.setGraphXml(doc.documentElement);
+              }
+            } catch (e) {
+              console.error('Error loading diagram from sessionStorage:', e);
+            } finally {
+              sessionStorage.removeItem('openXml');
+            }
+          }
+        }
+      }
+
+      window.addEventListener('message', (event) => {
+        if (event.source !== window.parent || !event.data) {
+          return;
+        }
+
+        if (event.data.action === 'setTheme' && typeof event.data.theme === 'string') {
+          let themeAttempts = 0;
+          function applyThemeWhenReady() {
+              if (editorUiInstance) {
+                  editorUiInstance.setCurrentTheme(event.data.theme);
+              } else if (themeAttempts < 50) {
+                  themeAttempts++;
+                  setTimeout(applyThemeWhenReady, 100);
+              } else {
+                  console.error('Timeout waiting for editorUi to apply theme.');
+              }
+          }
+          applyThemeWhenReady();
+        }
+      });
+      
+      function main() {
+        if (typeof SimulatedEditorUi !== 'undefined' && !editorUiInstance) {
+          editorUiInstance = new SimulatedEditorUi();
+          window.editorUi = editorUiInstance;
+          console.log('SIMULATED: EditorUi instance created.');
+          loadFromSessionStorage();
+        } else if (initAttempts < 50) {
+          initAttempts++;
+          setTimeout(main, 100);
+        } else if (!editorUiInstance) {
+          console.error('Timeout waiting for application to load.');
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', main);
+      } else {
+        main();
+      }
+    })();
+  </script>
+</body>
+</html>
