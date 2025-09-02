@@ -1,17 +1,26 @@
+'use client';
+
 import React from 'react';
+import { cn } from '@/lib/utils';
 
 const Key = ({
   className,
   children,
+  onClick,
 }: {
   className?: string;
   children?: React.ReactNode;
+  onClick?: () => void;
 }) => (
-  <div
-    className={`flex h-24 items-center justify-center rounded-xl border-2 border-gray-200 bg-white ${className}`}
+  <button
+    onClick={onClick}
+    className={cn(
+      'flex h-24 items-center justify-center rounded-xl border-2 border-gray-200 bg-white transition-colors hover:bg-gray-200',
+      className
+    )}
   >
     {children}
-  </div>
+  </button>
 );
 
 export default function Home() {
