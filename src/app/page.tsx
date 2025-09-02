@@ -36,6 +36,7 @@ const initialKeys = [
 
 const colors = [
   '#ffffff', // white
+  '#e5e7eb', // gray-200
   '#fde047', // yellow-300
   '#93c5fd', // blue-300
   '#fca5a5', // red-300
