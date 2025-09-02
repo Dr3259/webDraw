@@ -47,12 +47,7 @@ export default function Home() {
               <Key className="col-span-4 bg-blue-300" />
             </div>
           </div>
-          <div className="absolute flex flex-col items-center text-center">
-            <h1 className="text-5xl font-bold text-gray-800">你好, 世界!</h1>
-            <p className="mt-2 text-xl text-gray-600">
-              您的项目已准备好进行重构。
-            </p>
-          </div>
+          <div className="absolute flex flex-col items-center text-center"></div>
         </div>
       </div>
     </main>
