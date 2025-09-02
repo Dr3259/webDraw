@@ -66,10 +66,7 @@ export default function Home() {
     );
   };
 
-  const handleWidthChange = (keyId: number, newWidth: number) => {
-    // Ensure new width is within bounds
-    const clampedWidth = Math.max(MIN_COL_SPAN, Math.min(MAX_COL_SPAN, newWidth));
-
+  const handleWidthChange = (keyId: number, delta: number) => {
     setKeyRows((prevRows) => {
       const newRows: Key[][] = JSON.parse(JSON.stringify(prevRows));
       
@@ -80,28 +77,58 @@ export default function Home() {
       const keyIndex = row.findIndex(key => key.id === keyId);
       if (keyIndex === -1) return newRows;
       
-      // Update the target key's width
-      row[keyIndex].colSpan = clampedWidth;
+      const currentKey = row[keyIndex];
+      const newWidth = currentKey.colSpan + delta;
+
+      // Ensure the new width is within the allowed min/max for a single key
+      const clampedWidth = Math.max(MIN_COL_SPAN, Math.min(MAX_COL_SPAN, newWidth));
+      const actualDelta = clampedWidth - currentKey.colSpan;
+
+      if (actualDelta === 0) return newRows; // No change possible
+
+      currentKey.colSpan = clampedWidth;
 
       let currentRowSpan = row.reduce((sum, key) => sum + key.colSpan, 0);
-      
-      // Adjust other keys if row exceeds max width
-      let i = 0;
-      while (currentRowSpan > MAX_COL_SPAN && i < row.length) {
-        const adjustIndex = (keyIndex + 1 + i) % row.length;
-        if (adjustIndex !== keyIndex) {
-          const keyToAdjust = row[adjustIndex];
-          const overflow = currentRowSpan - MAX_COL_SPAN;
-          const reduction = Math.min(keyToAdjust.colSpan - MIN_COL_SPAN, overflow);
-          
-          if (reduction > 0) {
-            keyToAdjust.colSpan -= reduction;
-            currentRowSpan -= reduction;
-          }
-        }
-        i++;
-      }
 
+      // If expanding, shrink other keys
+      if (actualDelta > 0) {
+        let overflow = currentRowSpan - MAX_COL_SPAN;
+        let i = 0;
+        while (overflow > 0 && i < row.length) {
+          const adjustIndex = (keyIndex + 1 + i) % row.length;
+          if (adjustIndex !== keyIndex) {
+            const keyToAdjust = row[adjustIndex];
+            const reduction = Math.min(keyToAdjust.colSpan - MIN_COL_SPAN, overflow);
+            if (reduction > 0) {
+              keyToAdjust.colSpan -= reduction;
+              overflow -= reduction;
+            }
+          }
+          i++;
+        }
+      }
+      // If shrinking, expand another key
+      else if (actualDelta < 0) {
+        const deficit = MAX_COL_SPAN - currentRowSpan;
+        if (deficit > 0) {
+          // Find a different key to expand, preferably the one to the right, or wrap around.
+          let expanded = false;
+          for (let i = 1; i < row.length; i++) {
+             const adjustIndex = (keyIndex + i) % row.length;
+             if (row[adjustIndex].colSpan < MAX_COL_SPAN) {
+                row[adjustIndex].colSpan += deficit;
+                expanded = true;
+                break;
+             }
+          }
+           // if no other key could be expanded, revert the change.
+           if (!expanded) {
+             currentKey.colSpan -= actualDelta;
+           }
+        }
+      }
+      
+      // Recalculate span and filter out zero-width keys if any (shouldn't happen with MIN_COL_SPAN=1)
       newRows[rowIndex] = row.filter(key => key.colSpan > 0);
       
       return newRows;
@@ -137,8 +164,8 @@ export default function Home() {
                             ))}
                           </div>
                            <div className="flex justify-between gap-2">
-                            <Button variant="outline" className="flex-1" onClick={() => handleWidthChange(key.id, key.colSpan + 1)}>宽一点</Button>
-                            <Button variant="outline" className="flex-1" onClick={() => handleWidthChange(key.id, key.colSpan - 1)}>窄一点</Button>
+                            <Button variant="outline" className="flex-1" onClick={() => handleWidthChange(key.id, 1)}>宽一点</Button>
+                            <Button variant="outline" className="flex-1" onClick={() => handleWidthChange(key.id, -1)}>窄一点</Button>
                           </div>
                         </div>
                       </PopoverContent>
