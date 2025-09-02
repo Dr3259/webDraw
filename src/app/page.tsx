@@ -8,7 +8,7 @@ const Key = ({
   children?: React.ReactNode;
 }) => (
   <div
-    className={`flex h-16 items-center justify-center rounded-xl border-2 border-gray-200 bg-white ${className}`}
+    className={`flex h-20 items-center justify-center rounded-xl border-2 border-gray-200 bg-white ${className}`}
   >
     {children}
   </div>
@@ -17,7 +17,7 @@ const Key = ({
 export default function Home() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-gray-50 p-4">
-      <div className="w-full max-w-6xl">
+      <div className="w-full max-w-7xl">
         <div className="relative mb-8 flex flex-col items-center justify-center">
           <div className="w-full space-y-3 rounded-2xl bg-gray-100 p-5 shadow-inner">
             <div className="grid grid-cols-12 gap-3">
