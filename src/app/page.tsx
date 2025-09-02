@@ -1,15 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
-import { cn } from '@/lib/utils';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import type { SliderProps } from '@radix-ui/react-slider';
+import { useState } from 'react';
 
 const initialKeys = [
   // Row 1
@@ -77,40 +71,42 @@ export default function Home() {
           <div className="w-full space-y-4 rounded-2xl bg-gray-100 p-6 shadow-inner">
             {keyRows.map((row, rowIndex) => (
               <div key={rowIndex} className="grid grid-cols-12 gap-4">
-                {row.map((key) => (
-                  <Popover key={key.id}>
-                    <PopoverTrigger
-                      className={cn(
-                        'flex h-24 cursor-pointer items-center justify-center rounded-xl border-2 border-gray-200 bg-white transition-colors hover:bg-gray-200',
-                        `col-span-${key.colSpan}`
-                      )}
-                      style={{ backgroundColor: key.color }}
-                    />
-                    <PopoverContent className="w-auto p-2">
-                      <div className="flex flex-col gap-4">
-                        <div className="flex gap-1">
-                          {colors.map((color) => (
-                            <Button
-                              key={color}
-                              className="h-8 w-8 rounded-full border"
-                              style={{ backgroundColor: color }}
-                              onClick={() => handleColorChange(key.id, color)}
+                {row.map((key) => {
+                  const gridColSpan = `col-span-${key.colSpan}`;
+                  return (
+                    <Popover key={key.id}>
+                      <PopoverTrigger
+                        className={`flex h-24 cursor-pointer items-center justify-center rounded-xl border-2 border-gray-200 bg-white transition-colors hover:bg-gray-200 ${gridColSpan}`}
+                        style={{ backgroundColor: key.color }}
+                      />
+                      <PopoverContent className="w-auto p-2">
+                        <div className="flex flex-col gap-4">
+                          <div className="flex gap-1">
+                            {colors.map((color) => (
+                              <Button
+                                key={color}
+                                className="h-8 w-8 rounded-full border"
+                                style={{ backgroundColor: color }}
+                                onClick={() => handleColorChange(key.id, color)}
+                              />
+                            ))}
+                          </div>
+                          <div className="px-2">
+                            <Slider
+                              defaultValue={[key.colSpan]}
+                              max={12}
+                              min={1}
+                              step={1}
+                              onValueChange={(value) =>
+                                handleWidthChange(key.id, value)
+                              }
                             />
-                          ))}
+                          </div>
                         </div>
-                        <div className="px-2">
-                           <Slider
-                            defaultValue={[key.colSpan]}
-                            max={12}
-                            min={1}
-                            step={1}
-                            onValueChange={(value) => handleWidthChange(key.id, value)}
-                          />
-                        </div>
-                      </div>
-                    </PopoverContent>
-                  </Popover>
-                ))}
+                      </PopoverContent>
+                    </Popover>
+                  );
+                })}
               </div>
             ))}
           </div>

@@ -7,6 +7,9 @@ export default {
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
+  safelist: [
+    ...Array.from({ length: 12 }, (_, i) => `col-span-${i + 1}`),
+  ],
   theme: {
     container: {
       center: true,
