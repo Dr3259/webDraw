@@ -2,7 +2,6 @@
 
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
-import { Slider } from '@/components/ui/slider';
 import { useState } from 'react';
 
 // Define the type for a single key
@@ -54,6 +53,7 @@ const colors = [
 ];
 
 const MAX_COL_SPAN = 12;
+const MIN_COL_SPAN = 1;
 
 export default function Home() {
   const [keyRows, setKeyRows] = useState<Key[][]>(initialKeyRows);
@@ -67,8 +67,10 @@ export default function Home() {
   };
 
   const handleWidthChange = (keyId: number, newWidth: number) => {
+    // Ensure new width is within bounds
+    const clampedWidth = Math.max(MIN_COL_SPAN, Math.min(MAX_COL_SPAN, newWidth));
+
     setKeyRows((prevRows) => {
-      // Create a deep copy to avoid direct state mutation
       const newRows: Key[][] = JSON.parse(JSON.stringify(prevRows));
       
       const rowIndex = newRows.findIndex(row => row.some(key => key.id === keyId));
@@ -77,29 +79,29 @@ export default function Home() {
       const row = newRows[rowIndex];
       const keyIndex = row.findIndex(key => key.id === keyId);
       if (keyIndex === -1) return newRows;
-
+      
       // Update the target key's width
-      row[keyIndex].colSpan = newWidth;
+      row[keyIndex].colSpan = clampedWidth;
 
-      // Adjust the row if it exceeds max width
       let currentRowSpan = row.reduce((sum, key) => sum + key.colSpan, 0);
       
-      // Start adjusting from the key AFTER the one being changed, wrapping around if needed
-      for (let i = 1; i < row.length && currentRowSpan > MAX_COL_SPAN; i++) {
-        const adjustIndex = (keyIndex + i) % row.length;
-
-        // Don't adjust the key that is currently being slid
-        if (adjustIndex === keyIndex) continue;
-
-        const keyToAdjust = row[adjustIndex];
-        const overflow = currentRowSpan - MAX_COL_SPAN;
-        const reduction = Math.min(keyToAdjust.colSpan, overflow);
-        
-        keyToAdjust.colSpan -= reduction;
-        currentRowSpan -= reduction;
+      // Adjust other keys if row exceeds max width
+      let i = 0;
+      while (currentRowSpan > MAX_COL_SPAN && i < row.length) {
+        const adjustIndex = (keyIndex + 1 + i) % row.length;
+        if (adjustIndex !== keyIndex) {
+          const keyToAdjust = row[adjustIndex];
+          const overflow = currentRowSpan - MAX_COL_SPAN;
+          const reduction = Math.min(keyToAdjust.colSpan - MIN_COL_SPAN, overflow);
+          
+          if (reduction > 0) {
+            keyToAdjust.colSpan -= reduction;
+            currentRowSpan -= reduction;
+          }
+        }
+        i++;
       }
 
-      // Filter out keys that have been reduced to zero width
       newRows[rowIndex] = row.filter(key => key.colSpan > 0);
       
       return newRows;
@@ -122,9 +124,9 @@ export default function Home() {
                         className={`flex h-24 cursor-pointer items-center justify-center rounded-xl border-2 border-gray-200 bg-white transition-colors hover:bg-gray-200 ${gridColSpan}`}
                         style={{ backgroundColor: key.color }}
                       />
-                      <PopoverContent className="w-auto p-2">
+                      <PopoverContent className="w-auto p-4">
                         <div className="flex flex-col gap-4">
-                          <div className="flex gap-1">
+                          <div className="flex flex-wrap gap-2">
                             {colors.map((color) => (
                               <Button
                                 key={color}
@@ -134,16 +136,9 @@ export default function Home() {
                               />
                             ))}
                           </div>
-                          <div className="px-2">
-                            <Slider
-                              defaultValue={[key.colSpan]}
-                              max={12}
-                              min={1}
-                              step={1}
-                              onValueChange={(value) =>
-                                handleWidthChange(key.id, value[0])
-                              }
-                            />
+                           <div className="flex justify-between gap-2">
+                            <Button variant="outline" className="flex-1" onClick={() => handleWidthChange(key.id, key.colSpan + 1)}>宽一点</Button>
+                            <Button variant="outline" className="flex-1" onClick={() => handleWidthChange(key.id, key.colSpan - 1)}>窄一点</Button>
                           </div>
                         </div>
                       </PopoverContent>
