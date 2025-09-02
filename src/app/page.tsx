@@ -12,16 +12,13 @@ import { Button } from '@/components/ui/button';
 const Key = ({
   className,
   children,
-  onClick,
   style,
 }: {
   className?: string;
   children?: React.ReactNode;
-  onClick?: () => void;
   style?: React.CSSProperties;
 }) => (
-  <button
-    onClick={onClick}
+  <div
     style={style}
     className={cn(
       'flex h-24 items-center justify-center rounded-xl border-2 border-gray-200 bg-white transition-colors hover:bg-gray-200',
@@ -29,26 +26,26 @@ const Key = ({
     )}
   >
     {children}
-  </button>
+  </div>
 );
 
 const initialKeys = [
   // Row 1
-  { id: 1, className: 'col-span-2', color: 'white' },
-  { id: 2, className: 'col-span-2', color: 'white' },
-  { id: 3, className: 'col-span-2', color: 'white' },
-  { id: 4, className: 'col-span-2', color: 'white' },
-  { id: 5, className: 'col-span-2', color: 'white' },
-  { id: 6, className: 'col-span-2', color: 'white' },
+  { id: 1, className: 'col-span-2', color: '#ffffff' },
+  { id: 2, className: 'col-span-2', color: '#ffffff' },
+  { id: 3, className: 'col-span-2', color: '#ffffff' },
+  { id: 4, className: 'col-span-2', color: '#ffffff' },
+  { id: 5, className: 'col-span-2', color: '#ffffff' },
+  { id: 6, className: 'col-span-2', color: '#ffffff' },
   // Row 2
-  { id: 7, className: 'col-span-2', color: 'white' },
-  { id: 8, className: 'col-span-3', color: 'white' },
-  { id: 9, className: 'col-span-2', color: 'white' },
-  { id: 10, className: 'col-span-3', color: 'white' },
-  { id: 11, className: 'col-span-2', color: 'white' },
+  { id: 7, className: 'col-span-2', color: '#ffffff' },
+  { id: 8, className: 'col-span-3', color: '#ffffff' },
+  { id: 9, className: 'col-span-2', color: '#ffffff' },
+  { id: 10, className: 'col-span-3', color: '#ffffff' },
+  { id: 11, className: 'col-span-2', color: '#ffffff' },
   // Row 3
-  { id: 12, className: 'col-span-8', color: 'white' },
-  { id: 13, className: 'col-span-2', color: 'white' },
+  { id: 12, className: 'col-span-8', color: '#ffffff' },
+  { id: 13, className: 'col-span-2', color: '#ffffff' },
   { id: 14, className: 'col-span-2', color: '#fde047' }, // bg-yellow-300
   // Row 4
   { id: 15, className: 'col-span-2', color: '#93c5fd' }, // bg-blue-300
@@ -73,7 +70,7 @@ export default function Home() {
   const handleColorChange = (keyId: number, color: string) => {
     setKeys(keys.map((key) => (key.id === keyId ? { ...key, color } : key)));
   };
-  
+
   const keyRows = [
     keys.slice(0, 6),
     keys.slice(6, 11),
@@ -91,11 +88,8 @@ export default function Home() {
               <div key={rowIndex} className="grid grid-cols-12 gap-4">
                 {row.map((key) => (
                   <Popover key={key.id}>
-                    <PopoverTrigger asChild>
-                      <Key
-                        className={cn(key.className, 'cursor-pointer')}
-                        style={{ backgroundColor: key.color }}
-                      />
+                    <PopoverTrigger asChild className={cn(key.className, 'cursor-pointer')}>
+                       <Key style={{ backgroundColor: key.color }} />
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-2">
                       <div className="flex gap-1">
