@@ -5,29 +5,41 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { useState } from 'react';
 
-const initialKeys = [
-  // Row 1
-  { id: 1, colSpan: 2, color: '#ffffff' },
-  { id: 2, colSpan: 2, color: '#ffffff' },
-  { id: 3, colSpan: 2, color: '#ffffff' },
-  { id: 4, colSpan: 2, color: '#ffffff' },
-  { id: 5, colSpan: 2, color: '#ffffff' },
-  { id: 6, colSpan: 2, color: '#ffffff' },
-  // Row 2
-  { id: 7, colSpan: 2, color: '#ffffff' },
-  { id: 8, colSpan: 3, color: '#ffffff' },
-  { id: 9, colSpan: 2, color: '#ffffff' },
-  { id: 10, colSpan: 3, color: '#ffffff' },
-  { id: 11, colSpan: 2, color: '#ffffff' },
-  // Row 3
-  { id: 12, colSpan: 8, color: '#ffffff' },
-  { id: 13, colSpan: 2, color: '#ffffff' },
-  { id: 14, colSpan: 2, color: '#fde047' }, // bg-yellow-300
-  // Row 4
-  { id: 15, colSpan: 2, color: '#93c5fd' }, // bg-blue-300
-  { id: 16, colSpan: 2, color: '#fca5a5' }, // bg-red-300
-  { id: 17, colSpan: 4, color: '#86efac' }, // bg-green-300
-  { id: 18, colSpan: 4, color: '#93c5fd' }, // bg-blue-300
+// Define the type for a single key
+interface Key {
+  id: number;
+  colSpan: number;
+  color: string;
+}
+
+// Initial state, structured by rows
+const initialKeyRows: Key[][] = [
+  [
+    { id: 1, colSpan: 2, color: '#ffffff' },
+    { id: 2, colSpan: 2, color: '#ffffff' },
+    { id: 3, colSpan: 2, color: '#ffffff' },
+    { id: 4, colSpan: 2, color: '#ffffff' },
+    { id: 5, colSpan: 2, color: '#ffffff' },
+    { id: 6, colSpan: 2, color: '#ffffff' },
+  ],
+  [
+    { id: 7, colSpan: 2, color: '#ffffff' },
+    { id: 8, colSpan: 3, color: '#ffffff' },
+    { id: 9, colSpan: 2, color: '#ffffff' },
+    { id: 10, colSpan: 3, color: '#ffffff' },
+    { id: 11, colSpan: 2, color: '#ffffff' },
+  ],
+  [
+    { id: 12, colSpan: 8, color: '#ffffff' },
+    { id: 13, colSpan: 2, color: '#ffffff' },
+    { id: 14, colSpan: 2, color: '#fde047' }, // bg-yellow-300
+  ],
+  [
+    { id: 15, colSpan: 2, color: '#93c5fd' }, // bg-blue-300
+    { id: 16, colSpan: 2, color: '#fca5a5' }, // bg-red-300
+    { id: 17, colSpan: 4, color: '#86efac' }, // bg-green-300
+    { id: 18, colSpan: 4, color: '#93c5fd' }, // bg-blue-300
+  ],
 ];
 
 const colors = [
@@ -41,27 +53,58 @@ const colors = [
   '#fb923c', // orange-400
 ];
 
+const MAX_COL_SPAN = 12;
+
 export default function Home() {
-  const [keys, setKeys] = useState(initialKeys);
+  const [keyRows, setKeyRows] = useState<Key[][]>(initialKeyRows);
 
   const handleColorChange = (keyId: number, color: string) => {
-    setKeys(keys.map((key) => (key.id === keyId ? { ...key, color } : key)));
-  };
-
-  const handleWidthChange = (keyId: number, newWidth: number[]) => {
-    setKeys(
-      keys.map((key) =>
-        key.id === keyId ? { ...key, colSpan: newWidth[0] } : key
+    setKeyRows((prevRows) =>
+      prevRows.map((row) =>
+        row.map((key) => (key.id === keyId ? { ...key, color } : key))
       )
     );
   };
 
-  const keyRows = [
-    keys.slice(0, 6),
-    keys.slice(6, 11),
-    keys.slice(11, 14),
-    keys.slice(14, 18),
-  ];
+  const handleWidthChange = (keyId: number, newWidth: number) => {
+    setKeyRows((prevRows) => {
+      // Create a deep copy to avoid direct state mutation
+      const newRows: Key[][] = JSON.parse(JSON.stringify(prevRows));
+      
+      const rowIndex = newRows.findIndex(row => row.some(key => key.id === keyId));
+      if (rowIndex === -1) return newRows;
+
+      const row = newRows[rowIndex];
+      const keyIndex = row.findIndex(key => key.id === keyId);
+      if (keyIndex === -1) return newRows;
+
+      // Update the target key's width
+      row[keyIndex].colSpan = newWidth;
+
+      // Adjust the row if it exceeds max width
+      let currentRowSpan = row.reduce((sum, key) => sum + key.colSpan, 0);
+      
+      // Start adjusting from the key AFTER the one being changed, wrapping around if needed
+      for (let i = 1; i < row.length && currentRowSpan > MAX_COL_SPAN; i++) {
+        const adjustIndex = (keyIndex + i) % row.length;
+
+        // Don't adjust the key that is currently being slid
+        if (adjustIndex === keyIndex) continue;
+
+        const keyToAdjust = row[adjustIndex];
+        const overflow = currentRowSpan - MAX_COL_SPAN;
+        const reduction = Math.min(keyToAdjust.colSpan, overflow);
+        
+        keyToAdjust.colSpan -= reduction;
+        currentRowSpan -= reduction;
+      }
+
+      // Filter out keys that have been reduced to zero width
+      newRows[rowIndex] = row.filter(key => key.colSpan > 0);
+      
+      return newRows;
+    });
+  };
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-gray-50 p-4">
@@ -98,7 +141,7 @@ export default function Home() {
                               min={1}
                               step={1}
                               onValueChange={(value) =>
-                                handleWidthChange(key.id, value)
+                                handleWidthChange(key.id, value[0])
                               }
                             />
                           </div>
