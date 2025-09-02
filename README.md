@@ -1,5 +1,3 @@
-# Firebase Studio
+# 新项目
 
-This is a NextJS starter in Firebase Studio.
-
-To get started, take a look at src/app/page.tsx.
+这是一个新的开始。
