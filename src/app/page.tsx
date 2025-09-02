@@ -9,26 +9,6 @@ import {
 } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 
-const Key = ({
-  className,
-  children,
-  style,
-}: {
-  className?: string;
-  children?: React.ReactNode;
-  style?: React.CSSProperties;
-}) => (
-  <div
-    style={style}
-    className={cn(
-      'flex h-24 items-center justify-center rounded-xl border-2 border-gray-200 bg-white transition-colors hover:bg-gray-200',
-      className
-    )}
-  >
-    {children}
-  </div>
-);
-
 const initialKeys = [
   // Row 1
   { id: 1, className: 'col-span-2', color: '#ffffff' },
@@ -88,9 +68,13 @@ export default function Home() {
               <div key={rowIndex} className="grid grid-cols-12 gap-4">
                 {row.map((key) => (
                   <Popover key={key.id}>
-                    <PopoverTrigger asChild className={cn(key.className, 'cursor-pointer')}>
-                       <Key style={{ backgroundColor: key.color }} />
-                    </PopoverTrigger>
+                    <PopoverTrigger
+                      className={cn(
+                        'flex h-24 cursor-pointer items-center justify-center rounded-xl border-2 border-gray-200 bg-white transition-colors hover:bg-gray-200',
+                        key.className
+                      )}
+                      style={{ backgroundColor: key.color }}
+                    />
                     <PopoverContent className="w-auto p-2">
                       <div className="flex gap-1">
                         {colors.map((color) => (
@@ -108,7 +92,6 @@ export default function Home() {
               </div>
             ))}
           </div>
-          <div className="absolute flex flex-col items-center text-center"></div>
         </div>
       </div>
     </main>
